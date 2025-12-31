@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surveillance Robot (Direct Mode)</title>
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --card-bg: #334155;
+            --accent-blue: #3b82f6;
+            --accent-blue-hover: #2563eb;
+            --accent-red: #ef4444;
+            --accent-red-hover: #dc2626;
+            --accent-yellow: #f59e0b;
+            --accent-yellow-hover: #d97706;
+            --accent-green: #10b981;
+            --accent-gray: #6b7280;
+            --accent-gray-hover: #4b5563;
+            --text-light: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: var(--text-light);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--secondary-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .panel h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-light);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 0.5rem;
+        }
+
+        
+        .video-container {
+            background-color: #000;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #video-stream {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.875rem 1rem;
+            border-radius: 8px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+        }
+
+        .btn-blue {
+            background-color: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-blue:hover {
+            background-color: var(--accent-blue-hover);
+        }
+
+        .btn-gray {
+            background-color: var(--accent-gray);
+            color: white;
+        }
+
+        .btn-gray:hover {
+            background-color: var(--accent-gray-hover);
+        }
+
+        .btn-yellow {
+            background-color: var(--accent-yellow);
+            color: black;
+        }
+
+        .btn-yellow:hover {
+            background-color: var(--accent-yellow-hover);
+        }
+
+
+        .btn-record {
+            grid-column: span 2; 
+            background-color: var(--secondary-bg);
+            border: 2px solid var(--accent-gray);
+            color: var(--text-dim);
+        }
+        
+        .btn-recording-active {
+            background-color: var(--accent-red) !important;
+            border-color: var(--accent-red) !important;
+            color: white !important;
+            animation: pulse-red-btn 1.5s infinite;
+        }
+
+        @keyframes pulse-red-btn {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+
+        #alert-box {
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #alert-box.safe {
+            background-color: var(--accent-green);
+        }
+
+        #alert-box.hazard {
+            background-color: var(--accent-red);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        #alert-text {
+            font-size: 1.75rem;
+            font-weight: bold;
+        }
+
+
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .sensor-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .sensor-label {
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .sensor-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--text-light);
+        }
+
+        
+        .connection-status {
+            margin-top: 1.5rem;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        #connection-status {
+            font-family: monospace;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Surveillance Robot (Direct Mode)</h1>
+
+        <div class="dashboard">
+            
+            <div class="panel">
+                <h2>Live Vision</h2>
+                <div class="video-container">
+                    
+                    <img id="video-stream" 
+                         src="https://placehold.co/640x480/000000/333333?text=Waiting+for+Connection..."
+                         alt="Alert Stream">
+                </div>
+                
+               
+                <div class="controls-grid">
+                    
+                    <button id="btn-record" onclick="toggleRecord()" class="btn btn-record">● START RECORDING</button>
+
+                    <button onclick="toggleCam(true)" class="btn btn-blue">Camera ON</button>
+                    <button onclick="toggleCam(false)" class="btn btn-gray">Camera OFF</button>
+                    <button onclick="sendCommand('flash/on')" class="btn btn-yellow">Flash ON</button>
+                    <button onclick="sendCommand('flash/off')" class="btn btn-gray">Flash OFF</button>
+                </div>
+            </div>
+
+            
+            <div class="panel">
+                <h2>Sensor Status</h2>
+                
+                
+                <div id="alert-box" class="safe">
+                    <span id="alert-text">SYSTEM SAFE</span>
+                </div>
+
+               
+                <div class="sensor-grid">
+                    <div class="sensor-card">
+                        <div class="sensor-label">Gas Level</div>
+                        <div id="gas-level" class="sensor-value">0</div>
+                    </div>
+                    <div class="sensor-card">
+                        <div class="sensor-label">Flame</div>
+                        <div id="flame-status" class="sensor-value">NO</div>
+                    </div>
+                </div>
+                
+                
+                <div class="connection-status">
+                    Connection: <span id="connection-status">Connecting...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        const ESP_IP = "10.168.81.32"; 
+        
+        const BASE_URL = `http://${ESP_IP}`;
+        const STREAM_URL = `${BASE_URL}/stream`;
+        const STATUS_URL = `${BASE_URL}/status`;
+        
+        
+        const SMOKE_THRESHOLD = 600; 
+
+        const videoStream = document.getElementById('video-stream');
+        const alertBox = document.getElementById('alert-box');
+        const alertText = document.getElementById('alert-text');
+        const gasDisplay = document.getElementById('gas-level');
+        const flameDisplay = document.getElementById('flame-status');
+        const connStatus = document.getElementById('connection-status');
+        const recBtn = document.getElementById('btn-record');
+
+        function sendCommand(endpoint) {
+            fetch(`${BASE_URL}/${endpoint}`)
+                .then(res => console.log(`Command ${endpoint} sent.`))
+                .catch(e => console.error("Command failed:", e));
+        }
+
+        function toggleCam(state) {
+            if(state) {
+                sendCommand('cam/on');
+                setTimeout(() => { 
+                    videoStream.src = STREAM_URL; 
+                }, 200);
+            } else {
+                sendCommand('cam/off');
+                videoStream.src = "https://placehold.co/640x480/000000/333333?text=Camera+OFF";
+            }
+        }
+
+        let mediaRecorder;
+        let recordedChunks = [];
+        let isRecording = false;
+
+        async function toggleRecord() {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                await startRecording();
+            }
+        }
+
+        async function startRecording() {
+            try {
+                
+                const stream = await navigator.mediaDevices.getDisplayMedia({
+                    video: { mediaSource: "screen" },
+                    audio: false
+                });
+
+                isRecording = true;
+                recBtn.textContent = "■ STOP RECORDING";
+                recBtn.classList.add("btn-recording-active");
+
+                
+                mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) recordedChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    saveVideo();
+                    stream.getTracks().forEach(track => track.stop());
+                    resetRecordingUI();
+                };
+
+        
+                stream.getVideoTracks()[0].onended = () => {
+                    if(isRecording) stopRecording();
+                };
+
+                mediaRecorder.start();
+
+            } catch (err) {
+                console.error("Error starting capture:", err);
+                alert("Recording cancelled or failed. Please select the tab to record.");
+            }
+        }
+
+        function stopRecording() {
+            if(mediaRecorder && mediaRecorder.state !== "inactive") {
+                mediaRecorder.stop();
+            }
+        }
+
+        function saveVideo() {
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `SentryBot_Log_${new Date().toISOString().replace(/:/g, '-')}.webm`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            recordedChunks = [];
+        }
+
+        function resetRecordingUI() {
+            isRecording = false;
+            recBtn.textContent = "● START RECORDING";
+            recBtn.classList.remove("btn-recording-active");
+        }
+
+        setInterval(() => {
+            fetch(STATUS_URL)
+                .then(response => {
+                    if (!response.ok) throw new Error("Network response was not ok");
+                    return response.json();
+                })
+                .then(data => {
+                    
+                    connStatus.textContent = "Connected (Direct)";
+                    connStatus.style.color = "#4ade80"; 
+                    
+                    gasDisplay.textContent = data.gas;
+                    flameDisplay.textContent = data.flame;
+
+                    
+                    let gasVal = parseInt(data.gas);
+                    let isHazard = (gasVal > SMOKE_THRESHOLD) || (data.flame === "YES");
+
+                    if(isHazard) {
+                        alertBox.className = "hazard";
+                        alertText.textContent = "HAZARD DETECTED";
+                        
+                        if(!videoStream.src.includes("/stream")) {
+                            console.log("Hazard detected! Auto-starting stream...");
+                            videoStream.src = STREAM_URL;
+                        }
+                    } else {
+                        alertBox.className = "safe";
+                        alertText.textContent = "SYSTEM SAFE";
+                    }
+                })
+                .catch(error => {
+                    connStatus.textContent = "Disconnected / Retrying...";
+                    connStatus.style.color = "#ef4444";
+                });
+        }, 1000); 
+    </script>
+</body>
+</html>
